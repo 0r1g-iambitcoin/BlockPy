@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 # Лаунчер с графическим интерфейсом: сам находит рабочий стол, создаёт папку,
 # ставит ursina, сохраняет игру и запускает её. Показывает новости обновлений.
+# Центр Обновлений от TimoNiki
 import os
 import queue
 import subprocess
@@ -8,9 +9,14 @@ import threading
 import venv
 import tkinter as tk
 from tkinter import messagebox
+from urllib.request import urlopen, Request
+from urllib.error import URLError, HTTPError
 
 FOLDER_NAME = 'BlockPy'
-GAME_VERSION = '2.0'
+GAME_VERSION = '2.1'
+
+VERSION_URL = 'https://0r1g-iambitcoin.github.io/BlockPy/game/version/vers.conf'
+RELEASES_URL = 'https://github.com/0r1g-iambitcoin/BlockPy/releases'
 
 BG = '#1e1f22'
 PANEL = '#2a2b30'
@@ -20,6 +26,9 @@ ACCENT = '#4caf50'
 YELLOW = '#ffd54f'
 
 NEWS = [
+    ('2.1', [
+        'Добавлены Автоматические Обновления ПО (от TimoNiki).',
+    ]),
     ('2.0', [
         'Esc закрывает игру — как и было задумано',
         'Меню настроек теперь открывается по клавише Tab',
@@ -67,7 +76,7 @@ NEWS = [
     ]),
 ]
 
-GAME_CODE = r'''# -*- coding: utf-8 -*-
+GAME_CODE = r'''
 from ursina import *
 from ursina.prefabs.first_person_controller import FirstPersonController
 import math
@@ -76,7 +85,6 @@ import json
 import os
 import time
 
-# ---------- Настройки ----------
 GAME_VERSION = '2.0'
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS_FILE = os.path.join(BASE_DIR, 'settings.json')
@@ -203,7 +211,6 @@ for x, z in tree_spots:
                     make_block(pos, 'leaf')
     make_block((x, h + 1 + trunk_h, z), 'leaf')
 
-# Невидимые бортики по краям мира
 wall_h = 12
 wall_center = size / 2 - 0.5
 wall_specs = (
@@ -241,7 +248,6 @@ last_info = [0.0]
 current_kind = ['grass']
 selected = [0]
 
-# ---------- Хотбар ----------
 panel = Entity(parent=camera.ui, model='quad', color=color.rgba(0, 0, 0, 0.55),
                scale=(0.68, 0.095), position=(0, -0.45))
 hand_label = Text('В руках: Трава', position=(0, -0.38), origin=(0, 0),
@@ -271,7 +277,6 @@ sel_ring = Entity(parent=camera.ui, model='wireframe_cube',
                   color=color.rgb(1, 0, 0),
                   scale=(0.125, 0.085, 1), position=(slot_x[0], -0.45))
 
-# ---------- Меню настроек (Tab) ----------
 menu_root = Entity(parent=camera.ui, enabled=False)
 menu_bg = Entity(parent=menu_root, model='quad',
                  color=color.rgba(0, 0, 0, 0.75), scale=(1.2, 1.2))
@@ -509,6 +514,46 @@ def open_folder(path):
         subprocess.Popen(['xdg-open', path])
 
 
+def open_url(url):
+    import webbrowser
+    webbrowser.open(url)
+
+
+def version_tuple(v):
+    parts = []
+    for chunk in str(v).strip().split('.'):
+        digits = ''
+        for ch in chunk:
+            if ch.isdigit():
+                digits += ch
+            else:
+                break
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts) if parts else (0,)
+
+
+def fetch_latest_version(timeout=6):
+    try:
+        req = Request(VERSION_URL, headers={'User-Agent': 'BlockPyLauncher/' + GAME_VERSION})
+        with urlopen(req, timeout=timeout) as resp:
+            raw = resp.read().decode('utf-8', errors='ignore')
+    except (URLError, HTTPError, OSError, ValueError):
+        return None
+    line = raw.replace('\ufeff', '').strip().splitlines()
+    if not line:
+        return None
+    text = line[0].strip()
+    cleaned = ''.join(ch for ch in text if ch.isdigit() or ch == '.')
+    cleaned = cleaned.strip('.')
+    return cleaned or None
+
+
+def check_for_update(result_holder, done_event):
+    latest = fetch_latest_version()
+    result_holder['latest'] = latest
+    done_event.set()
+
+
 def install_and_run(base, q):
     try:
         import sys
@@ -540,6 +585,60 @@ def install_and_run(base, q):
         subprocess.Popen([py_exe, game_path], cwd=base)
     except Exception as e:
         q.put(('error', str(e)))
+
+
+def show_update_dialog(root, latest_version, on_continue):
+    dialog = tk.Toplevel(root)
+    dialog.title('Пора обновиться')
+    dialog.configure(bg=BG)
+    dialog.resizable(False, False)
+    dialog.transient(root)
+    dialog.grab_set()
+    dialog.geometry('460x300')
+    dialog.protocol('WM_DELETE_WINDOW', lambda: (dialog.destroy(), on_continue()))
+
+    tk.Label(dialog, text='ПОРА ОБНОВИТЬСЯ', bg=BG, fg=YELLOW,
+             font=('Segoe UI', 18, 'bold')).pack(pady=(22, 8))
+
+    msg = ('Доступна новая версия BlockPy: {new}\n'
+           'У вас установлена: {cur}\n\n'
+           'Обновите лаунчер и игру, чтобы получить свежие исправления '
+           'и новые возможности.').format(new=latest_version, cur=GAME_VERSION)
+
+    tk.Label(dialog, text=msg, bg=BG, fg=FG, font=('Segoe UI', 10),
+             justify='center', wraplength=400).pack(padx=20, pady=6)
+
+    btns = tk.Frame(dialog, bg=BG)
+    btns.pack(pady=16)
+
+    def do_update():
+        open_url(RELEASES_URL)
+        dialog.destroy()
+        on_continue()
+
+    def do_cancel():
+        dialog.destroy()
+        on_continue()
+
+    tk.Button(btns, text='Обновить', bg=ACCENT, fg='white',
+              activebackground='#43a047', activeforeground='white',
+              font=('Segoe UI', 11, 'bold'), relief='flat',
+              cursor='hand2', width=14, height=1, command=do_update).pack(
+        side='left', padx=8)
+
+    tk.Button(btns, text='Отмена', bg=PANEL, fg=FG,
+              activebackground='#3a3b40', activeforeground=FG,
+              font=('Segoe UI', 11), relief='flat',
+              cursor='hand2', width=14, height=1, command=do_cancel).pack(
+        side='left', padx=8)
+
+    dialog.update_idletasks()
+    try:
+        px = root.winfo_rootx() + (root.winfo_width() - dialog.winfo_width()) // 2
+        py = root.winfo_rooty() + (root.winfo_height() - dialog.winfo_height()) // 2
+        dialog.geometry('+%d+%d' % (max(px, 0), max(py, 0)))
+    except Exception:
+        pass
 
 
 def main():
@@ -612,6 +711,32 @@ def main():
             tk.Label(inner, text='  •  ' + it, bg=PANEL, fg=FG,
                      font=('Segoe UI', 9), wraplength=440,
                      justify='left').pack(anchor='w')
+
+    update_result = {}
+    update_done = threading.Event()
+
+    def run_update_check():
+        check_for_update(update_result, update_done)
+
+    threading.Thread(target=run_update_check, daemon=True).start()
+
+    def after_update_check():
+        latest = update_result.get('latest')
+        if latest:
+            try:
+                if version_tuple(latest) > version_tuple(GAME_VERSION):
+                    status.config(text='Доступна версия ' + latest)
+                    show_update_dialog(root, latest, lambda: None)
+            except Exception:
+                pass
+
+    def wait_update():
+        if update_done.is_set():
+            after_update_check()
+        else:
+            root.after(200, wait_update)
+
+    root.after(300, wait_update)
 
     def poll():
         try:
