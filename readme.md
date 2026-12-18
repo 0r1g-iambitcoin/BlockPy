@@ -4,4 +4,7 @@ PyCraft - game maded on python using the pygame library.
 # Contributors:
 - 0r1g_iambitcoin
 - TimoNiki
-  {Partially done, AI} This project was created in Python, and the launcher downloads all the necessary dependencies.
+
+
+> [!NOTE]
+> {Partially done, AI} This project was created in Python, and the launcher downloads all the necessary dependencies.
