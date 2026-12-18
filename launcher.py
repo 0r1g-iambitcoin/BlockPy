@@ -9,7 +9,7 @@ import venv
 import tkinter as tk
 from tkinter import messagebox
 
-FOLDER_NAME = 'pycraft'
+FOLDER_NAME = 'BlockPy'
 GAME_VERSION = '2.0'
 
 BG = '#1e1f22'
@@ -110,7 +110,7 @@ def save_settings():
         pass
 
 app = Ursina()
-window.title = 'Мини-pycraft v' + GAME_VERSION
+window.title = 'Мини-BlockPy v' + GAME_VERSION
 window.fps_counter.enabled = bool(settings['show_fps'])
 Sky()
 
@@ -435,7 +435,7 @@ def input(key):
 app.run()
 '''
 
-READ_ME = r"""Мини-pycraft на Python — как запустить
+READ_ME = r"""Мини-BlockPy на Python — как запустить
 
 Всё лежит в этой папке: игра (game.py) и виртуальное окружение (.venv).
 
@@ -548,12 +548,12 @@ def main():
 
     q = queue.Queue()
     root = tk.Tk()
-    root.title('Мини-pycraft — лаунчер')
+    root.title('Мини-BlockPy — лаунчер')
     root.geometry('540x620')
     root.configure(bg=BG)
     root.resizable(False, False)
 
-    tk.Label(root, text='МИНИ-pycraft', bg=BG, fg=FG,
+    tk.Label(root, text='МИНИ-BlockPy', bg=BG, fg=FG,
              font=('Segoe UI', 22, 'bold')).pack(pady=(18, 2))
     tk.Label(root, text='Версия игры ' + GAME_VERSION, bg=BG, fg=MUTED,
              font=('Segoe UI', 10)).pack()
