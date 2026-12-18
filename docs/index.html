@@ -1,1 +1,489 @@
+  /* ---------- сайт наполовину сделан ИИ. а именно тексты + исправление ошибок + стили ---------- */
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyCraft — лаунчер</title>
+<style>
+  :root {
+    --bg: #1e1f22;
+    --panel: #2a2b30;
+    --panel-2: #34363c;
+    --fg: #e8e8e8;
+    --muted: #9a9a9a;
+    --accent: #4caf50;
+    --accent-dark: #43a047;
+    --yellow: #ffd54f;
+    --red: #e05a5a;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.5;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  header {
+    background: linear-gradient(180deg, #232428 0%, var(--bg) 100%);
+    border-bottom: 1px solid #33353b;
+    padding: 48px 0 36px;
+    text-align: center;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 42px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  header .ver {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 6px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 34px;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, transform .1s;
+    text-decoration: none;
+  }
+
+  .btn:active { transform: translateY(1px); }
+
+  .btn-play {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 0 var(--accent-dark);
+  }
+
+  .btn-play:hover {
+    background: var(--accent-dark);
+    text-decoration: none;
+  }
+
+  .btn-ghost {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid #3d3f46;
+    font-size: 14px;
+    padding: 10px 22px;
+  }
+
+  .btn-ghost:hover {
+    background: var(--panel-2);
+    text-decoration: none;
+  }
+
+  .cta-row {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 26px;
+  }
+
+  section {
+    padding: 40px 0;
+  }
+
+  section h2 {
+    font-size: 22px;
+    margin: 0 0 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  section h2::before {
+    content: "";
+    width: 6px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 3px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--panel);
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid #35373d;
+  }
+
+  .card h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    color: var(--yellow);
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .news {
+    background: var(--panel);
+    border-radius: 10px;
+    border: 1px solid #35373d;
+    overflow: hidden;
+  }
+
+  .news-item {
+    padding: 16px 20px;
+    border-bottom: 1px solid #35373d;
+  }
+
+  .news-item:last-child { border-bottom: none; }
+
+  .news-item h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .news-item.is-new h4 { color: var(--yellow); }
+
+  .news-item .tag {
+    background: var(--yellow);
+    color: #1e1f22;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .news-item ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .news-item li { margin: 2px 0; }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+
+  .key-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    border-radius: 8px;
+    padding: 10px 14px;
+    border: 1px solid #35373d;
+    font-size: 14px;
+  }
+
+  kbd {
+    background: #111214;
+    border: 1px solid #44464d;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 13px;
+    color: var(--fg);
+    white-space: nowrap;
+  }
+
+  .key-row span { color: var(--muted); }
+
+  .steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .steps li {
+    position: relative;
+    padding: 12px 0 12px 48px;
+    border-bottom: 1px dashed #35373d;
+    font-size: 15px;
+  }
+
+  .steps li:last-child { border-bottom: none; }
+
+  .steps li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 28px;
+    height: 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .steps code {
+    background: #111214;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .note {
+    background: rgba(255, 213, 79, .08);
+    border: 1px solid rgba(255, 213, 79, .35);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #e6d9a8;
+    margin-top: 14px;
+  }
+
+  footer {
+    border-top: 1px solid #33353b;
+    padding: 24px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 30px; }
+    .btn-play { width: 100%; }
+    .cta-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>Мини-майнкрафт</h1>
+    <div class="ver">Лаунчер и игра на Python / Ursina &nbsp;•&nbsp; версия 2.0</div>
+    <div class="cta-row">
+      <a class="btn btn-play" href="#download">Скачать лаунчер</a>
+      <a class="btn btn-ghost" href="#news">Что нового</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section id="features">
+    <h2>Возможности</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Свой мир</h3>
+        <p>Холмы, деревья и небо. Мир 16×16 с процедурной высотой и бортиками по краям.</p>
+      </div>
+      <div class="card">
+        <h3>Стройка и разрушение</h3>
+        <p>Пять материалов: трава, земля, камень, дерево, листва. ЛКМ — сломать, ПКМ — поставить.</p>
+      </div>
+      <div class="card">
+        <h3>Хотбар 2.0</h3>
+        <p>Выбор блока мышью, колесом или клавишами 1–5. Живая RGB-подсветка выбранной ячейки.</p>
+      </div>
+      <div class="card">
+        <h3>Настройки</h3>
+        <p>Чувствительность мыши, скорость ходьбы, поле зрения и счётчик FPS. Сохраняются в settings.json.</p>
+      </div>
+      <div class="card">
+        <h3>Оптимизация</h3>
+        <p>Скрытые блоки не рисуются — игра заметно быстрее. Счётчик FPS и статистика отрисовки.</p>
+      </div>
+      <div class="card">
+        <h3>Лаунчер</h3>
+        <p>Сам находит рабочий стол, создаёт папку, ставит ursina и запускает игру.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="news">
+    <h2>Новости обновлений</h2>
+    <div class="news">
+
+      <div class="news-item is-new">
+        <h4>v2.0 <span class="tag">Новое</span></h4>
+        <ul>
+          <li>Esc закрывает игру — как и было задумано</li>
+          <li>Меню настроек теперь открывается по клавише Tab</li>
+          <li>Подсказка по клавишам в правом верхнем углу экрана</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.9</h4>
+        <ul>
+          <li>Меню настроек: чувствительность мыши, скорость ходьбы, поле зрения, FPS</li>
+          <li>Настройки сохраняются в settings.json и не сбрасываются между запусками</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.8</h4>
+        <ul>
+          <li>Починен запуск: убран несуществующий цвет white70</li>
+          <li>Прозрачность обводок теперь через color.rgba — работает в любой версии ursina</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.7</h4>
+        <ul>
+          <li>Хотбар 2.0: обводка у каждой ячейки</li>
+          <li>Живая RGB-подсветка выбранного блока — переливается всеми цветами радуги</li>
+          <li>Тёмная панель под хотбаром и номер на каждой ячейке</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.6</h4>
+        <ul>
+          <li>Исправлена ошибка запуска хотбара (NameError)</li>
+          <li>Клетка выбранного блока подсвечивается белым</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.5</h4>
+        <ul>
+          <li>Хотбар в игре: выбор блока мышью, колесом и клавишами 1-5</li>
+          <li>Окно лаунчера с кнопкой «Играть» и статусом установки</li>
+          <li>Эта панель новостей об обновлениях</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.4</h4>
+        <ul>
+          <li>Исправлены цвета блоков (раньше все были белыми)</li>
+          <li>Невидимые бортики по краям мира — больше не упасть</li>
+          <li>Пятый материал: листва</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.3</h4>
+        <ul>
+          <li>Скрытые блоки не рисуются — игра заметно быстрее</li>
+          <li>Счётчик FPS и статистика отрисовки</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.2</h4>
+        <ul>
+          <li>Страховка от провала под землю и диагностика на экране</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.1</h4>
+        <ul>
+          <li>Холмы, деревья и небо вместо пустого поля</li>
+        </ul>
+      </div>
+
+      <div class="news-item">
+        <h4>v1.0</h4>
+        <ul>
+          <li>Первый запуск: ходьба, постройка и разрушение блоков</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="controls">
+    <h2>Управление</h2>
+    <div class="keys">
+      <div class="key-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>ходьба</span></div>
+      <div class="key-row"><kbd>Мышь</kbd><span>обзор</span></div>
+      <div class="key-row"><kbd>Пробел</kbd><span>прыжок</span></div>
+      <div class="key-row"><kbd>ЛКМ</kbd><span>сломать блок</span></div>
+      <div class="key-row"><kbd>ПКМ</kbd> / <kbd>B</kbd><span>поставить блок</span></div>
+      <div class="key-row"><kbd>1</kbd>–<kbd>5</kbd><span>выбор блока</span></div>
+      <div class="key-row"><kbd>Колесо</kbd><span>выбор блока</span></div>
+      <div class="key-row"><kbd>Tab</kbd><span>настройки</span></div>
+      <div class="key-row"><kbd>Esc</kbd><span>выход из игры</span></div>
+    </div>
+  </section>
+
+  <section id="download">
+    <h2>Как запустить</h2>
+    <ol class="steps">
+      <li>Скачай папку с лаунчером и распакуй её в любое место.</li>
+      <li>Запусти лаунчер (<code>launcher.py</code></li>
+      <li>Нажми <strong>«ИГРАТЬ»</strong> — лаунчер сам найдёт рабочий стол, создаст папку <code>Майнкрафт</code>, поставит <code>ursina</code> в виртуальное окружение и запишет игру.</li>
+      <li>Дождись надписи «Игра запущена!» — окно игры откроется через пару секунд.</li>
+      <li>В следующий раз можно запускать игру напрямую через <code>game.bat</code> в папке игры.</li>
+    </ol>
+    <div class="note">
+      <strong>Нужен Python.</strong> Если Python не установлен — скачай его с
+      <a href="https://www.python.org/downloads/" target="_blank" rel="noopener">python.org</a>
+      и при установке отметь галочку <em>«Add python.exe to PATH»</em>.
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Мини-майнкрафт v2.0 &nbsp;•&nbsp; Python + Ursina &nbsp;•&nbsp; лаунчер с графическим интерфейсом
+</footer>
+
+</body>
+</html>
