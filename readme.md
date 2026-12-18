@@ -8,3 +8,7 @@ PyCraft - game maded on python using the pygame library.
 
 > [!NOTE]
 > {Partially done, AI} This project was created in Python, and the launcher downloads all the necessary dependencies.
+
+
+> [!NOTE]
+> Minecraft is a trademark of Mojang and is not affiliated with us.
