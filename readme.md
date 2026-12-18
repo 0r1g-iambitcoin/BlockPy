@@ -1,5 +1,5 @@
 # BlockPy
-PyCraft - game maded on python using the pygame library.
+BlockPy - game maded on python using the pygame library.
 
 # Contributors:
 - 0r1g_iambitcoin
