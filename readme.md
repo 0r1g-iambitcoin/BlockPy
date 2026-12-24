@@ -1,6 +1,8 @@
 # BlockPy
-BlockPy - game maded on python using the pygame library.
+BlockPy - game maded on python using the pygame library. BlockPy is a game for test pygame.
 
+> [!WARN]
+> BlockPy don't support older versions of macOS, linux, windows (by tests, macOS 12.7.6 not supported for BlockPy Game)
 # Contributors:
 - 0r1g_iambitcoin
 - TimoNiki
